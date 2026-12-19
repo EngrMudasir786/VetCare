@@ -41,7 +41,6 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <header><b>🐾 VetCare Manager</b><small>Dr. Mubashir · Veterinary Practice</small></header>
 <main id="app"></main><div id="tt"></div>
 <nav id="nv"></nav>
-  <script>window.onerror=...  
 <script>
 const K='vetcare_v1',$=i=>document.getElementById(i);
 const p2=n=>String(n).padStart(2,'0'),ld=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
@@ -78,7 +77,7 @@ const inr=(d,f,e)=>d>=f&&d<=e;
 function actInc(vs){const m={};vs.forEach(v=>{const a=v.acts.length?v.acts:['—'];a.forEach(x=>{const k=x=='Other'&&v.other?'Other: '+v.other:x;m[k]=(m[k]||0)+v.charge/a.length})});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
 function vItem(v,show){const c=cu(v.cid),b=bal(v);return`<div class="it" onclick="go('customers','${v.cid}')"><div><b>${show?esc(c.name):esc(v.animal||'Visit')}</b><small>${v.date} · ${esc(v.animal||'')} · ${esc(v.acts.map(a=>a=='Other'&&v.other?v.other:a).join(', '))}</small>${v.remarks?`<small>${esc(v.remarks)}</small>`:''}</div><div class="r">${fm(v.charge)}<small class="${b>0?'red':'grn'}">${b>0?'Due '+fm(b):'Paid'}</small></div></div>`}
 function pItem(p){return`<div class="it" onclick="go('customers','${p.cid}')"><div><b>${esc(cu(p.cid).name)}</b><small>${p.date} · ${esc(p.method)}${p.remarks?' · '+esc(p.remarks):''}</small></div><div class="r grn">${fm(p.amount)}</div></div>`}
-function home(){const t=today(),m=t.slice(0,7),V=D.visits,P=D.payments;
+  function home(){const t=today(),m=t.slice(0,7),V=D.visits,P=D.payments;
 const rev=sum(V.map(v=>v.charge)),cash=sum(P.map(p=>p.amount)),mv=V.filter(v=>v.date.startsWith(m)),mp=P.filter(p=>p.date.startsWith(m));
 const k=(l,v,x)=>`<div class="k ${x||''}"><small>${l}</small><b>${v}</b></div>`;
 const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);months.push(ld(d).slice(0,7))}
@@ -117,4 +116,68 @@ return`<div class="card"><h3>New Visit</h3><label>Visit date</label><input type=
 function tOt(){const o=document.querySelector('input[name=ac][value=Other]');$('ot').style.display=o&&o.checked?'block':'none'}
 function addAct(){const v=$('na').value.trim();if(!v||D.acts.includes(v))return;D.acts.splice(D.acts.length-1,0,v);save();$('ch').insertAdjacentHTML('beforeend',`<label class="chip"><input type="checkbox" name="ac" value="${esc(v)}" checked>${esc(v)}</label>`);$('na').value=''}
 function calc(){const c=+$('vch').value||0,p=+$('vpd').value||0,b=c-p;$('vb').textContent=fm(b);const s=$('vs');s.textContent=b<=0&&c>0?'Paid':p>0?'Partial':'Unpaid';s.className='tag'+(b>0?' u':'')}
-function sug(){$('vc').value='';const q=$('vn').value.toLowerCase().trim();$('sg').innerHTML=q?D.customers.filter(c=>(c.name+c.mobile+c.village).toLowerCase().includes(q)).slice(0,5).map(c=>`<label class="chip" onclick="pick('${c.id}')">${esc(c.name)} · ${esc(c.village)}
+function sug(){$('vc').value='';const q=$('vn').value.toLowerCase().trim();$('sg').innerHTML=q?D.customers.filter(c=>(c.name+c.mobile+c.village).toLowerCase().includes(q)).slice(0,5).map(c=>`<label class="chip" onclick="pick('${c.id}')">${esc(c.name)} · ${esc(c.village)}</label>`).join(''):''}
+function pick(i){const c=cu(i);$('vn').value=c.name;$('vm').value=c.mobile;$('vv').value=c.village;$('vc').value=i;$('sg').innerHTML=''}
+function saveV(){if(lock)return;const nm=$('vn').value.trim(),ch=+$('vch').value,pd=+$('vpd').value||0;
+if(!nm)return toast('Enter customer name');if(!(ch>=0)||$('vch').value==='')return toast('Enter service charges');if(pd<0||pd>ch)return toast('Cash cannot exceed charges');
+const acts=[...document.querySelectorAll('input[name=ac]:checked')].map(x=>x.value);if(!acts.length)return toast('Select an activity');
+lock=1;let cid=$('vc').value;const mob=$('vm').value.trim();
+if(!cid){const m=D.customers.find(c=>c.name.toLowerCase()==nm.toLowerCase()&&c.mobile==mob);if(m)cid=m.id;else{cid=id();D.customers.push({id:cid,name:nm,mobile:mob,village:$('vv').value.trim()})}}
+const at=$('at').value,ai=$('ai').value.trim();let aid='';if(ai){let a=D.animals.find(x=>x.cid==cid&&x.type==at&&x.name.toLowerCase()==ai.toLowerCase());if(!a){a={id:id(),cid,type:at,name:ai};D.animals.push(a)}aid=a.id}
+const dt=$('vd').value||today(),v={id:id(),date:dt,cid,aid,animal:at,acts,other:acts.includes('Other')?$('ot').value.trim():'',remarks:$('vr').value.trim(),charge:ch};D.visits.push(v);
+if(pd>0)D.payments.push({id:id(),date:dt,cid,vid:v.id,amount:pd,method:'Cash',remarks:'At visit'});
+const fd=$('fd').value;if(fd!==''){const d=new Date(dt);d.setDate(d.getDate()+(+fd));D.reminders.push({id:id(),cid,date:ld(d),text:$('fn').value.trim()||'Follow-up',done:false})}
+save();S.nv=false;S.pre=null;toast('Visit saved ✓');setTimeout(()=>lock=0,600);r()}
+function visits(){if(S.nv)return vForm();const f=S.vf.toLowerCase();
+return`<button class="big" style="margin:0 0 12px" onclick="S.nv=true;r()">➕ New Visit</button><input placeholder="Filter visits..." value="${esc(S.vf)}" oninput="S.vf=this.value;$('vl').innerHTML=vl()" style="margin-bottom:12px"><div class="card" id="vl">${vl()}</div>`}
+function vl(){const f=S.vf.toLowerCase();return[...D.visits].filter(v=>!f||(v.remarks+v.animal+v.acts.join()+cu(v.cid).name+cu(v.cid).village).toLowerCase().includes(f)).sort((a,b)=>a.date<b.date?1:-1).map(v=>vItem(v,1)).join('')||'<small>No visits</small>'}
+function custs(){if(S.cid)return prof();const f=(S.cf||'').toLowerCase();
+return`<input placeholder="🔍 Search name, mobile or village" value="${esc(S.cf||'')}" oninput="S.cf=this.value;$('cl').innerHTML=cl()" style="margin-bottom:12px"><div class="card" id="cl">${cl()}</div>`}
+function cl(){const f=(S.cf||'').toLowerCase();return D.customers.filter(c=>!f||(c.name+c.mobile+c.village).toLowerCase().includes(f)).sort((a,b)=>a.name<b.name?-1:1).map(c=>{const s=cs(c.id);return`<div class="it" onclick="go('customers','${c.id}')"><div><b>${esc(c.name)}</b><small>${esc(c.mobile)} · ${esc(c.village)}</small></div><div class="r">${s.o>0?`<span class="red">${fm(s.o)}</span>`:'<span class="grn">Clear</span>'}<small>${s.n} visits</small></div></div>`}).join('')}
+  function prof(){const c=cu(S.cid),s=cs(S.cid),an=D.animals.filter(a=>a.cid==S.cid);let sub='';
+if(S.sub=='pay'){const open=s.vs.filter(v=>bal(v)>0).sort((a,b)=>a.date<b.date?-1:1);sub=`<div class="card"><h3>Receive Payment</h3>${s.o<=0?'<small>No outstanding balance.</small>':`<label>Date</label><input type="date" id="pdt" value="${today()}"><label>Amount (max ${fm(s.o)})</label><input id="pam" type="number" inputmode="numeric" min="1" value="${s.o}"><label>Against</label><select id="pvi"><option value="">Oldest bills first (auto)</option>${open.map(v=>`<option value="${v.id}">${v.date} · ${esc(v.animal)} · due ${fm(bal(v))}</option>`).join('')}</select><label>Method</label><select id="pme"><option>Cash</option><option>Bank Transfer</option><option>Other</option></select><label>Remarks</label><input id="prm"><button class="big" onclick="savePay()">Save Payment</button>`}</div>`}
+if(S.sub=='edit')sub=`<div class="card"><h3>Edit Customer</h3><label>Name</label><input id="en" value="${esc(c.name)}"><label>Mobile</label><input id="em" value="${esc(c.mobile)}"><label>Village</label><input id="ev" value="${esc(c.village)}"><button class="big" onclick="saveC()">Save</button></div>`;
+if(S.sub=='hist')sub=`<div class="card"><h3>Payment History</h3>${[...s.ps].sort((a,b)=>a.date<b.date?1:-1).map(pItem).join('')||'<small>None</small>'}</div>`;
+return`<button class="b2" onclick="go('customers')">← All customers</button><div class="card" style="margin-top:10px"><h3>${esc(c.name)}</h3><div>📞 ${esc(c.mobile)||'—'} · 📍 ${esc(c.village)||'—'}</div>
+<div class="grid" style="margin-top:10px"><div class="k"><small>Total visits</small><b>${s.n}</b></div><div class="k"><small>Total charges</small><b>${fm(s.ch)}</b></div><div class="k"><small>Received</small><b>${fm(s.pd)}</b></div><div class="k red"><small>Outstanding</small><b>${fm(s.o)}</b></div></div>
+<div class="grid" style="margin-top:10px"><button onclick="S.pre='${c.id}';S.nv=true;go('visits');S.pre='${c.id}';r()">➕ Add Visit</button><button onclick="S.sub='pay';r()">💰 Receive Payment</button><button class="b2" onclick="S.sub='edit';r()">✏️ Edit</button><button class="b2" onclick="S.sub='hist';r()">🧾 Payments</button></div></div>${sub}
+${an.length?`<div class="card"><h3>Animals</h3>${an.map(a=>`<div class="it"><span>${esc(a.type)} · ${esc(a.name)}</span><small>${D.visits.filter(v=>v.aid==a.id).length} visits</small></div>`).join('')}</div>`:''}
+<div class="card"><h3>Visit History</h3>${[...s.vs].sort((a,b)=>a.date<b.date?1:-1).map(v=>vItem(v,0)).join('')||'<small>None</small>'}</div>`}
+function saveC(){const n=$('en').value.trim();if(!n)return toast('Name required');const c=cu(S.cid);c.name=n;c.mobile=$('em').value.trim();c.village=$('ev').value.trim();save();S.sub=null;toast('Saved ✓');r()}
+function savePay(){if(lock)return;const a=+$('pam').value,s=cs(S.cid);if(!(a>0))return toast('Enter amount');if(a>s.o)return toast('Amount exceeds outstanding');
+lock=1;const dt=$('pdt').value||today(),me=$('pme').value,rm=$('prm').value.trim(),vi=$('pvi').value;
+if(vi){D.payments.push({id:id(),date:dt,cid:S.cid,vid:vi,amount:a,method:me,remarks:rm})}
+else{let left=a;s.vs.filter(v=>bal(v)>0).sort((x,y)=>x.date<y.date?-1:1).forEach(v=>{if(left<=0)return;const t=Math.min(left,bal(v));D.payments.push({id:id(),date:dt,cid:S.cid,vid:v.id,amount:t,method:me,remarks:rm});left-=t})}
+save();S.sub=null;toast('Payment saved ✓');setTimeout(()=>lock=0,600);r()}
+function udhar(){const f=S.uf||'',srt=S.us||'high',vg=S.ug||'';
+let L=D.customers.map(c=>({c,s:cs(c.id)})).filter(x=>x.s.o>0&&(!f||x.c.name.toLowerCase().includes(f.toLowerCase()))&&(!vg||x.c.village==vg)&&(!S.ud||x.s.last>=S.ud));
+L.sort((a,b)=>srt=='high'?b.s.o-a.s.o:(a.s.old<b.s.old?-1:1));const vgs=[...new Set(D.customers.map(c=>c.village).filter(Boolean))];
+return`<div class="card"><h3>Pending Payments (Udhar)</h3><input id="uq" placeholder="Search name" value="${esc(f)}" oninput="S.uf=this.value;r(1)"><div class="row" style="margin-top:8px"><select onchange="S.us=this.value;r()"><option value="high" ${srt=='high'?'selected':''}>Highest outstanding</option><option value="old" ${srt=='old'?'selected':''}>Oldest pending</option></select><select onchange="S.ug=this.value;r()"><option value="">All villages</option>${vgs.map(v=>`<option ${vg==v?'selected':''}>${esc(v)}</option>`).join('')}</select></div><label>Last visit on/after</label><input type="date" value="${S.ud||''}" onchange="S.ud=this.value;r()"></div>
+<div class="card"><b>Total pending: <span class="red">${fm(sum(L.map(x=>x.s.o)))}</span></b>${L.map(x=>`<div class="it" onclick="go('customers','${x.c.id}')"><div><b>${esc(x.c.name)}</b><small>${esc(x.c.mobile)} · ${esc(x.c.village)}</small><small>Charges ${fm(x.s.ch)} · Received ${fm(x.s.pd)} · Last ${x.s.last}</small></div><div class="r red"><b>${fm(x.s.o)}</b></div></div>`).join('')||'<p>🎉 No pending payments</p>'}</div>`}
+function rep(){const[f,e]=rg(S.per),V=D.visits.filter(v=>inr(v.date,f,e)),P=D.payments.filter(p=>inr(p.date,f,e));const per=[['today','Today'],['week','This Week'],['month','This Month'],['prev','Previous Month'],['year','This Year'],['all','All'],['custom','Custom']];
+const cust=D.customers.map(c=>({c,ch:sum(V.filter(v=>v.cid==c.id).map(v=>v.charge)),pd:sum(P.filter(p=>p.cid==c.id).map(p=>p.amount)),o:cs(c.id).o})).filter(x=>x.ch||x.pd||x.o>0);
+return`<div class="card"><h3>Reports</h3><select onchange="S.per=this.value;r()">${per.map(p=>`<option value="${p[0]}" ${S.per==p[0]?'selected':''}>${p[1]}</option>`).join('')}</select>${S.per=='custom'?`<div class="row" style="margin-top:8px"><input type="date" value="${S.rf}" onchange="S.rf=this.value;r()"><input type="date" value="${S.rt}" onchange="S.rt=this.value;r()"></div>`:''}</div>
+<div class="grid"><div class="k"><small>Visits</small><b>${V.length}</b></div><div class="k"><small>Revenue (new billing)</small><b>${fm(sum(V.map(v=>v.charge)))}</b></div><div class="k"><small>Cash collected</small><b>${fm(sum(P.map(p=>p.amount)))}</b></div><div class="k red"><small>Total outstanding now</small><b>${fm(sum(D.customers.map(c=>cs(c.id).o)))}</b></div></div>
+<div class="card" style="margin-top:12px"><h3>Customer-wise</h3><div class="w"><table><tr><th>Customer</th><th>Billed</th><th>Paid</th><th>Due now</th></tr>${cust.map(x=>`<tr><td>${esc(x.c.name)}</td><td>${fm(x.ch)}</td><td>${fm(x.pd)}</td><td class="${x.o>0?'red':''}">${fm(x.o)}</td></tr>`).join('')}</table></div></div>
+<div class="card"><h3>Activity-wise Income</h3>${actInc(V).map(a=>`<div class="it"><span>${esc(a[0])}</span><b>${fm(a[1])}</b></div>`).join('')||'<small>None</small>'}</div>
+<div class="card"><h3>Visits</h3>${[...V].sort((a,b)=>a.date<b.date?1:-1).map(v=>vItem(v,1)).join('')||'<small>None</small>'}</div>
+<div class="card"><h3>Payment History</h3>${[...P].sort((a,b)=>a.date<b.date?1:-1).map(pItem).join('')||'<small>None</small>'}</div>
+<div class="card np"><h3>Export</h3><div class="grid"><button onclick="expCsv()">📥 Excel (CSV)</button><button onclick="pdf()">📄 PDF</button></div></div><div class="card np"><h3>Backup / Restore</h3><small>Save a backup file to Downloads. To restore, paste the text from a backup file below and tap Restore.</small><textarea id="bk" rows="4">${esc(JSON.stringify(D))}</textarea><button class="big b2" onclick="restore()">Restore from text</button><button class="big" onclick="dl('VetCare_backup_'+today()+'.json',JSON.stringify(D))">💾 Save backup file</button><button class="big b2" onclick="clr()">🗑 Clear all data (start fresh)</button></div>`}
+function restore(){try{const d=JSON.parse($('bk').value);if(!d.customers||!d.visits||!d.payments)throw 0;D=d;save();toast('Restored ✓');r()}catch(e){toast('Invalid backup')}}
+function doneR(i){D.reminders.find(x=>x.id==i).done=true;save();r()}
+function r(keep){const a=$('app');const fo=keep&&document.activeElement&&document.activeElement.id,pos=keep&&document.activeElement&&document.activeElement.selectionStart;
+a.innerHTML=({home,visits,customers:custs,udhar,reports:rep})[S.tab]();
+$('nv').innerHTML=[['home','🏠','Home'],['visits','📝','Visits'],['customers','👥','Customers'],['udhar','💸','Udhar'],['reports','📊','Reports']].map(t=>`<button class="${S.tab==t[0]?'on':''}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('');
+if(fo&&$(fo)){const e=$(fo);e.focus();try{e.setSelectionRange(pos,pos)}catch(x){}}}
+function dl(n,t){if(window.Android)Android.saveFile(n,t);else toast('Works in the installed app')}
+function pdf(){if(window.Android)Android.printPage();else toast('Works in the installed app')}
+function expCsv(){const[f,e]=rg(S.per),q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';
+let L=[['Date','Customer','Village','Animal','Activities','Remarks','Charges','Paid (total)','Balance']];
+D.visits.filter(v=>inr(v.date,f,e)).sort((a,b)=>a.date<b.date?-1:1).forEach(v=>L.push([v.date,cu(v.cid).name,cu(v.cid).village,v.animal,v.acts.join('; '),v.remarks,v.charge,paid(v.id),bal(v)]));
+L.push([]);L.push(['Payments']);L.push(['Date','Customer','Amount','Method','Remarks']);
+D.payments.filter(p=>inr(p.date,f,e)).sort((a,b)=>a.date<b.date?-1:1).forEach(p=>L.push([p.date,cu(p.cid).name,p.amount,p.method,p.remarks]));
+dl('VetCare_'+S.per+'_'+today()+'.csv','\uFEFF'+L.map(r=>r.map(q).join(',')).join('\n'))}
+function clr(){if(!S.cc){S.cc=1;toast('Tap again to erase ALL data');setTimeout(()=>S.cc=0,4000);return}D={customers:[],animals:[],visits:[],payments:[],reminders:[],acts:ACTS.slice()};save();S.cc=0;toast('All data cleared');r()}
+window.hb=function(){if(S.sub){S.sub=null;r();return true}if(S.nv){S.nv=false;r();return true}if(S.cid){S.cid=null;r();return true}if(S.tab!='home'){go('home');return true}return false};
+r();setTimeout(()=>{const s=$('sp');if(s){s.style.opacity=0;setTimeout(()=>s.remove(),500)}},2200);
+</script></body></html>
