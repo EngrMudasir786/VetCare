@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>VetCare Manager</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--g:#15803d;--on:#fff;--g2:#dcfce7;--bg:#f3f8f4;--c:#fff;--t:#14231a;--m:#5b6b61;--r:#dc2626;--l:#d5e3d9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g:#4ade80;--on:#06210f;--g2:#14351f;--bg:#0e1612;--c:#18231c;--t:#e8f3ec;--m:#9db0a4;--r:#f87171;--l:#2a3b30}}
+:root[data-theme="dark"]{--g:#4ade80;--on:#06210f;--g2:#14351f;--bg:#0e1612;--c:#18231c;--t:#e8f3ec;--m:#9db0a4;--r:#f87171;--l:#2a3b30}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--t);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:84px}
+header{background:var(--g);color:var(--on);padding:14px 16px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header b{font-size:19px}header small{display:block;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:12px}
+.card{background:var(--c);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k{background:var(--c);border-radius:16px;padding:12px}.k small{color:var(--m);font-size:13px}.k b{display:block;font-size:20px;margin-top:2px}
+.k.red b{color:var(--r)}
+h3{margin:0 0 8px;font-size:17px}
+label{display:block;font-size:14px;color:var(--m);margin:10px 0 3px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--l);border-radius:12px;background:var(--bg);color:var(--t);font:inherit}
+button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--g);color:var(--on);font-weight:600;cursor:pointer}
+button.b2{background:var(--g2);color:var(--g)}button.big{width:100%;padding:15px;font-size:17px;margin-top:12px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>button{flex:0 0 auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex!important;align-items:center;gap:6px;background:var(--g2);color:var(--t)!important;padding:8px 12px;border-radius:20px;margin:0!important;font-size:14px!important}
+.chip input{width:auto;margin:0}
+.it{padding:10px 0;border-bottom:1px solid var(--l);display:flex;justify-content:space-between;gap:10px;cursor:pointer}
+.it:last-child{border:0}.it small{color:var(--m);display:block}.r{text-align:right;white-space:nowrap}
+.red{color:var(--r)}.grn{color:var(--g)}
+.bar{display:flex;align-items:flex-end;gap:8px;height:110px}.bar div{flex:1;text-align:center;font-size:11px;color:var(--m)}
+.bar i{display:inline-block;width:42%;background:var(--g);border-radius:4px 4px 0 0;vertical-align:bottom;min-height:2px}.bar i.v{background:var(--g2);border:1px solid var(--g)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--c);display:flex;border-top:1px solid var(--l);padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
+nav button{flex:1;background:none;color:var(--m);border-radius:0;font-size:12px;padding:10px 2px}nav button span{display:block;font-size:20px}nav button.on{color:var(--g)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--l);text-align:left}th{color:var(--m)}
+.w{overflow-x:auto}
+#sp{position:fixed;inset:0;background:var(--g);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99;transition:opacity .5s;text-align:center}
+#sp h1{font-size:38px;margin:8px 0}#sp div{font-size:64px}
+#tt{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#14231a;color:#fff;padding:10px 18px;border-radius:20px;display:none;z-index:50}
+.tag{font-size:12px;padding:2px 8px;border-radius:10px;background:var(--g2);color:var(--g)}.tag.u{background:#fee2e2;color:#b91c1c}
+@media print{nav,header,.np,#sp{display:none!important}body{padding-bottom:0}}
+</style></head><body>
+<div id="sp" onclick="this.remove()"><div>🐄</div><small>Welcome</small><h1>Dr. Mubashir</h1><p>VetCare Manager</p></div>
+<header><b>🐾 VetCare Manager</b><small>Dr. Mubashir · Veterinary Practice</small></header>
+<main id="app"></main><div id="tt"></div>
+<nav id="nv"></nav>
+<script>
+const K='vetcare_v1',$=i=>document.getElementById(i);
+const p2=n=>String(n).padStart(2,'0'),ld=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const today=()=>ld(new Date()),ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return ld(d)};
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fm=n=>'Rs. '+Math.round(n).toLocaleString('en-US');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ACTS=['Artificial Insemination (Semen)','Pregnancy Diagnosis','Animal Examination / Checkup','Vaccination','Treatment / Medication','Deworming','Delivery Assistance','Infertility Treatment','Castration','Farm Visit','Other'];
+function seed(){const c=[['Ali Hassan','03001234567','Chak 12'],['Bashir Ahmad','03111234567','Basti Malik'],['Rukhsana Bibi','03211234567','Chak 12'],['Imran Khan','03331234567','Kot Addu']].map(x=>({id:id(),name:x[0],mobile:x[1],village:x[2]}));
+const d={customers:c,animals:[],visits:[],payments:[],reminders:[],acts:ACTS.slice()};
+const v=(ci,dd,an,ac,ch,pd,rm)=>{const vi={id:id(),date:ago(dd),cid:c[ci].id,animal:an,aid:'',acts:ac,remarks:rm,charge:ch};d.visits.push(vi);if(pd)d.payments.push({id:id(),date:ago(dd),cid:c[ci].id,vid:vi.id,amount:pd,method:'Cash',remarks:'At visit'})};
+v(0,40,'Cow',[ACTS[0]],1500,1500,'Cow inseminated with semen.');v(0,3,'Cow',[ACTS[1]],800,300,'Pregnancy diagnosis. Follow-up after 21 days.');
+v(1,20,'Buffalo',[ACTS[4]],2500,1000,'Treated for fever.');v(2,8,'Goat',[ACTS[3],ACTS[5]],1200,1200,'Vaccinated and dewormed.');
+v(3,0,'Cow',[ACTS[2]],700,0,'Buffalo examined.');v(1,1,'Cow',[ACTS[0]],1500,500,'AI done.');
+d.reminders.push({id:id(),cid:c[0].id,date:ago(-18),text:'Pregnancy diagnosis after insemination',done:false});return d}
+let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!D||!D.customers)D=seed();
+function save(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
+let S={tab:'home',cid:null,sub:null,nv:false,pre:null,per:'month',rf:'',rt:'',q:'',vf:''},lock=0;
+const cu=i=>D.customers.find(c=>c.id==i)||{name:'?',mobile:'',village:''};
+const paid=vid=>D.payments.filter(p=>p.vid==vid).reduce((s,p)=>s+p.amount,0);
+const bal=v=>v.charge-paid(v.id);
+const sum=a=>a.reduce((s,x)=>s+x,0);
+function cs(cid){const vs=D.visits.filter(v=>v.cid==cid),ps=D.payments.filter(p=>p.cid==cid),ch=sum(vs.map(v=>v.charge)),pd=sum(ps.map(p=>p.amount));
+const last=vs.map(v=>v.date).sort().pop()||'';const old=vs.filter(v=>bal(v)>0).map(v=>v.date).sort()[0]||'';return{vs,ps,ch,pd,o:ch-pd,last,old,n:vs.length}}
+function toast(m){const t=$('tt');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
+function go(t,c){S.tab=t;S.cid=c||null;S.sub=null;if(t!='visits'){S.nv=false;S.pre=null}r();scrollTo(0,0)}
+function rg(p){const n=new Date(),t=ld(n);let f='0000',e='9999';
+if(p=='today')f=e=t;else if(p=='week'){const d=new Date(n);d.setDate(d.getDate()-((d.getDay()+6)%7));f=ld(d)}
+else if(p=='month')f=t.slice(0,7)+'-01';
+else if(p=='prev'){f=ld(new Date(n.getFullYear(),n.getMonth()-1,1));e=ld(new Date(n.getFullYear(),n.getMonth(),0))}
+else if(p=='year')f=t.slice(0,4)+'-01-01';else if(p=='custom'){f=S.rf||f;e=S.rt||e}return[f,e]}
+const inr=(d,f,e)=>d>=f&&d<=e;
+function actInc(vs){const m={};vs.forEach(v=>{const a=v.acts.length?v.acts:['—'];a.forEach(x=>{const k=x=='Other'&&v.other?'Other: '+v.other:x;m[k]=(m[k]||0)+v.charge/a.length})});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function vItem(v,show){const c=cu(v.cid),b=bal(v);return`<div class="it" onclick="go('customers','${v.cid}')"><div><b>${show?esc(c.name):esc(v.animal||'Visit')}</b><small>${v.date} · ${esc(v.animal||'')} · ${esc(v.acts.map(a=>a=='Other'&&v.other?v.other:a).join(', '))}</small>${v.remarks?`<small>${esc(v.remarks)}</small>`:''}</div><div class="r">${fm(v.charge)}<small class="${b>0?'red':'grn'}">${b>0?'Due '+fm(b):'Paid'}</small></div></div>`}
+function pItem(p){return`<div class="it" onclick="go('customers','${p.cid}')"><div><b>${esc(cu(p.cid).name)}</b><small>${p.date} · ${esc(p.method)}${p.remarks?' · '+esc(p.remarks):''}</small></div><div class="r grn">${fm(p.amount)}</div></div>`}
+function home(){const t=today(),m=t.slice(0,7),V=D.visits,P=D.payments;
+const rev=sum(V.map(v=>v.charge)),cash=sum(P.map(p=>p.amount)),mv=V.filter(v=>v.date.startsWith(m)),mp=P.filter(p=>p.date.startsWith(m));
+const k=(l,v,x)=>`<div class="k ${x||''}"><small>${l}</small><b>${v}</b></div>`;
+const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);months.push(ld(d).slice(0,7))}
+const mr=months.map(x=>sum(V.filter(v=>v.date.startsWith(x)).map(v=>v.charge))),mc=months.map(x=>sum(P.filter(p=>p.date.startsWith(x)).map(p=>p.amount))),mn=months.map(x=>V.filter(v=>v.date.startsWith(x)).length);
+const mx=Math.max(1,...mr,...mc),mxn=Math.max(1,...mn);
+const top=D.customers.map(c=>({c,o:cs(c.id).o})).filter(x=>x.o>0).sort((a,b)=>b.o-a.o).slice(0,5);
+const rem=D.reminders.filter(x=>!x.done).sort((a,b)=>a.date<b.date?-1:1).slice(0,5);
+let sr='';if(S.q){const q=S.q.toLowerCase();const cc=D.customers.filter(c=>(c.name+c.mobile+c.village).toLowerCase().includes(q)).slice(0,6),vv=V.filter(v=>(v.remarks+v.animal+v.acts.join()+cu(v.cid).name).toLowerCase().includes(q)).slice(0,6);
+sr=`<div class="card"><h3>Search results</h3>${cc.map(c=>`<div class="it" onclick="go('customers','${c.id}')"><div><b>${esc(c.name)}</b><small>${esc(c.mobile)} · ${esc(c.village)}</small></div></div>`).join('')}${vv.map(v=>vItem(v,1)).join('')}${!cc.length&&!vv.length?'<small>No match</small>':''}</div>`}
+return`<input placeholder="🔍 Search customers, visits..." value="${esc(S.q)}" oninput="S.q=this.value;sr2()" id="gs" style="margin-bottom:12px"><div id="srr">${sr}</div>
+<button class="big" style="margin:0 0 12px" onclick="S.pre=null;S.nv=true;go('visits')">➕ New Visit</button>
+<div class="grid">${k('Total Visits',V.length)}${k('Unique Customers',D.customers.length)}${k("Today's Visits",V.filter(v=>v.date==t).length)}${k("Today's Cash",fm(sum(P.filter(p=>p.date==t).map(p=>p.amount))))}${k('Total Revenue',fm(rev))}${k('Cash Received',fm(cash))}${k('Outstanding (Udhar)',fm(rev-cash),'red')}${k('Month Revenue',fm(sum(mv.map(v=>v.charge))))}${k('Month Cash',fm(sum(mp.map(p=>p.amount))))}${k('Month Outstanding',fm(sum(mv.map(bal))),'red')}</div>
+<div class="card" style="margin-top:12px"><h3>Monthly Income <small style="font-weight:400;color:var(--m)">(light = billed, dark = cash)</small></h3><div class="bar">${months.map((x,i)=>`<div><i class="v" style="height:${mr[i]/mx*90}px"></i><i style="height:${mc[i]/mx*90}px"></i><br>${x.slice(5)}</div>`).join('')}</div></div>
+<div class="card"><h3>Monthly Visits</h3><div class="bar">${months.map((x,i)=>`<div><i style="width:60%;height:${mn[i]/mxn*85}px"></i><br>${mn[i]}<br>${x.slice(5)}</div>`).join('')}</div></div>
+<div class="card"><h3>⏰ Upcoming Reminders</h3>${rem.map(x=>`<div class="it"><div><b>${esc(cu(x.cid).name)}</b><small>${x.date} · ${esc(x.text)}</small></div><button class="b2" onclick="doneR('${x.id}')">Done</button></div>`).join('')||'<small>None</small>'}</div>
+<div class="card"><h3>Recent Visits</h3>${[...V].sort((a,b)=>a.date<b.date?1:-1).slice(0,5).map(v=>vItem(v,1)).join('')}</div>
+<div class="card"><h3>Recent Payments</h3>${[...P].sort((a,b)=>a.date<b.date?1:-1).slice(0,5).map(pItem).join('')||'<small>None</small>'}</div>
+<div class="card"><h3>Top Outstanding</h3>${top.map(x=>`<div class="it" onclick="go('customers','${x.c.id}')"><b>${esc(x.c.name)}</b><span class="red">${fm(x.o)}</span></div>`).join('')||'<small>No pending payments</small>'}</div>
+<div class="card"><h3>Activity-wise Income</h3>${actInc(V).map(a=>`<div class="it"><span>${esc(a[0])}</span><b>${fm(a[1])}</b></div>`).join('')}</div>`}
+function sr2(){const e=$('srr');const sv=S.q;if(!sv){e.innerHTML='';return}const q=sv.toLowerCase();const cc=D.customers.filter(c=>(c.name+c.mobile+c.village).toLowerCase().includes(q)).slice(0,6),vv=D.visits.filter(v=>(v.remarks+v.animal+v.acts.join()+cu(v.cid).name).toLowerCase().includes(q)).slice(0,6);
+e.innerHTML=`<div class="card"><h3>Search results</h3>${cc.map(c=>`<div class="it" onclick="go('customers','${c.id}')"><div><b>${esc(c.name)}</b><small>${esc(c.mobile)} · ${esc(c.village)}</small></div></div>`).join('')}${vv.map(v=>vItem(v,1)).join('')}${!cc.length&&!vv.length?'<small>No match</small>':''}</div>`}
+function vForm(){const c=S.pre?cu(S.pre):null;
+return`<div class="card"><h3>New Visit</h3><label>Visit date</label><input type="date" id="vd" value="${today()}">
+<label>Customer name (type to search existing)</label><input id="vn" value="${c?esc(c.name):''}" oninput="sug()" autocomplete="off"><div id="sg" class="chips"></div><input type="hidden" id="vc" value="${c?c.id:''}">
+<label>Mobile number</label><input id="vm" type="tel" value="${c?esc(c.mobile):''}" oninput="$('vc').value=''">
+<label>Village / Location</label><input id="vv" value="${c?esc(c.village):''}">
+<div class="row"><div><label>Animal type</label><select id="at"><option>Cow</option><option>Buffalo</option><option>Goat</option><option>Sheep</option><option>Camel</option><option>Horse</option><option>Donkey</option><option>Other</option></select></div><div><label>Animal ID / name</label><input id="ai"></div></div>
+<label>Veterinary activities (select one or more)</label><div class="chips" id="ch">${D.acts.map(a=>`<label class="chip"><input type="checkbox" name="ac" value="${esc(a)}" onchange="tOt()">${esc(a)}</label>`).join('')}</div>
+<div class="row" style="margin-top:8px"><input id="na" placeholder="Add custom activity"><button class="b2" onclick="addAct()">Add</button></div>
+<input id="ot" placeholder="Other: describe activity" style="display:none;margin-top:8px">
+<label>Remarks</label><textarea id="vr" rows="2" placeholder="e.g. Cow inseminated with semen"></textarea>
+<div class="row"><div><label>Service charges (Rs.)</label><input id="vch" type="number" inputmode="numeric" min="0" oninput="calc()"></div><div><label>Cash received (Rs.)</label><input id="vpd" type="number" inputmode="numeric" min="0" oninput="calc()"></div></div>
+<p>Remaining: <b id="vb">Rs. 0</b> · <span id="vs" class="tag">Unpaid</span></p>
+<div class="row"><div><label>Follow-up after (days)</label><input id="fd" type="number" inputmode="numeric" min="0" placeholder="e.g. 21"></div><div><label>Follow-up note</label><input id="fn" placeholder="Pregnancy diagnosis"></div></div>
+<button class="big" onclick="saveV()">💾 Save Visit</button><button class="big b2" onclick="S.nv=false;r()">Cancel</button></div>`}
+function tOt(){const o=document.querySelector('input[name=ac][value=Other]');$('ot').style.display=o&&o.checked?'block':'none'}
+function addAct(){const v=$('na').value.trim();if(!v||D.acts.includes(v))return;D.acts.splice(D.acts.length-1,0,v);save();$('ch').insertAdjacentHTML('beforeend',`<label class="chip"><input type="checkbox" name="ac" value="${esc(v)}" checked>${esc(v)}</label>`);$('na').value=''}
+function calc(){const c=+$('vch').value||0,p=+$('vpd').value||0,b=c-p;$('vb').textContent=fm(b);const s=$('vs');s.textContent=b<=0&&c>0?'Paid':p>0?'Partial':'Unpaid';s.className='tag'+(b>0?' u':'')}
+function sug(){$('vc').value='';const q=$('vn').value.toLowerCase().trim();$('sg').innerHTML=q?D.customers.filter(c=>(c.name+c.mobile+c.village).toLowerCase().includes(q)).slice(0,5).map(c=>`<label class="chip" onclick="pick('${c.id}')">${esc(c.name)} · ${esc(c.village)}
