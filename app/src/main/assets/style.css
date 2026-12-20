@@ -150,4 +150,7 @@ html,body{overflow-anchor:none}
 .db.od{background:var(--rd2);color:var(--rd)}.db.tdy{background:#fef3c7;color:#b45309}.db.up{background:var(--g2);color:var(--g)}
 .rmm{flex:1;min-width:0}.rmm b{display:block}.rmm small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chk{width:40px;height:40px;border-radius:50%;background:var(--g2);color:var(--g);font-size:19px;font-weight:800;flex:none}
-
+.pc{gap:14px;padding:14px}
+.pc .ring{width:96px;height:96px}.pc .ring b{top:31px;font-size:21px}.pc .ring small{top:56px;font-size:10px}
+.pm .g{grid-template-columns:repeat(2,1fr);gap:8px 10px}
+.pm .g small{font-size:11px}.pm .g b{font-size:16px}
