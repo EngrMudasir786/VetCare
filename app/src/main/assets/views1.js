@@ -17,7 +17,6 @@ function sr2(){$('srr').innerHTML=srh()}
 const nd=(t,e)=>`<div class="nd"><span>${e||'📊'}</span><b>No data yet</b><small>${t}</small></div>`;
 let HP='month',HF='',HT='',CP=false;
 const PLB={today:'Today',week:'This Week',month:'This Month',all:'All Time',custom:'Custom'};
-const addD=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return ld(x)};
 function hr(){const t=today(),n=new Date();let f='0000',e='9999';if(HP=='today')f=e=t;else if(HP=='week'){const d=new Date(n);d.setDate(d.getDate()-((d.getDay()+6)%7));f=ld(d)}else if(HP=='month')f=t.slice(0,7)+'-01';else if(HP=='custom'){f=HF||'0000';e=HT||'9999';if(f>e){const x=f;f=e;e=x}}return[f,e]}
 const hlab=()=>HP=='custom'&&HF&&HT?fdt(HF<HT?HF:HT)+' – '+fdt(HF<HT?HT:HF):PLB[HP];
 function pstat(){const[f,e]=hr(),pv=D.visits.filter(v=>inr(v.date,f,e)),pp=D.payments.filter(p=>inr(p.date,f,e));return{pv,pp,b:sum(pv.map(v=>v.charge)),r:sum(pp.map(p=>p.amount))}}
@@ -25,7 +24,7 @@ function hero(){CP=false;$('hd').className='stk';const rev=sum(D.visits.map(v=>v
 return`<div class="top"><div class="who"><span class="av big">DM</span><div><small>${gr}</small><b>Dr. Mubashir</b></div></div><div class="dt">${dstr()}</div></div>
 <div class="hx"><div class="at"><div><small>BILLED · ALL TIME</small><b data-n="${rev}">${fm(rev)}</b></div><div><small>UDHAR · ALL TIME</small><b data-n="${out}">${fm(out)}</b></div></div>
 <div class="pl">${Object.keys(PLB).map(k=>`<button class="${HP==k?'on':''}" onclick="setHP('${k}')">${PLB[k]}</button>`).join('')}</div>${HP=='custom'?`<div class="cr"><input type="date" value="${HF}" onchange="HF=this.value||HF;setHP('custom')"><input type="date" value="${HT}" onchange="HT=this.value||HT;setHP('custom')"></div>`:''}
-<div class="pc"><div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9155" class="rb"/><circle cx="18" cy="18" r="15.9155" class="rf" style="stroke-dasharray:${pc} 100"/></svg><b>${pc}%</b><small>collected</small></div><div class="pm"><small>Period · ${lb}</small><div class="g"><div><small>Billed</small><b>${fm(ps.b)}</b></div><div><small>Received</small><b>${fm(ps.r)}</b></div><div><small>Udhar</small><b>${fm(po)}</b></div></div><span class="nt">${ps.r>ps.b?`Includes Rs ${Math.round(ps.r-ps.b).toLocaleString('en-US')} of older Udhar recovered (reduces overall Udhar)`:'Period Udhar = bills − receipts of this period (never below 0)'}</span></div></div></div>
+<div class="pc"><div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9155" class="rb"/><circle cx="18" cy="18" r="15.9155" class="rf" style="stroke-dasharray:${pc} 100"/></svg><b>${pc}%</b><small>collected</small></div><div class="pm"><small>Period · ${lb}</small><div class="g"><div><small>Billed</small><b>${fm(ps.b)}</b></div><div><small>Received</small><b>${fm(ps.r)}</b></div><div><small>Udhar</small><b>${fm(po)}</b></div></div></div></div></div>
 <div class="hl" onclick="hexp()"><span>Udhar (all time) <b>${fm(out)}</b></span><span>${lb}: <b>${fm(po)}</b> ▾</span></div>`}
 function hexp(){CP=false;$('hd').classList.remove('cp');scrollTo(0,0)}
 addEventListener('scroll',()=>{const h=$('hd');if(!h||!h.classList.contains('stk'))return;const y=scrollY,x=h.querySelector('.hx');
@@ -33,29 +32,21 @@ if(!CP&&x&&y>x.offsetHeight+80){const a=h.offsetHeight;h.classList.add('cp');CP=
 else if(CP&&y<40){const a=h.offsetHeight;h.classList.remove('cp');CP=false;scrollBy(0,h.offsetHeight-a)}},{passive:true});
 function setHP(p){HP=p;if(p=='custom'){if(!HF)HF=today().slice(0,7)+'-01';if(!HT)HT=today()}$('hd').innerHTML=hero();$('pcd').innerHTML=pcards();const pl=document.querySelector('.pl'),on=pl&&pl.querySelector('.on');if(on)pl.scrollLeft=on.offsetLeft-24;anim()}
 function anim(){setTimeout(()=>{document.querySelectorAll('[data-d]').forEach(e=>e.style.strokeDasharray=e.dataset.d);document.querySelectorAll('[data-h]').forEach(e=>e.style.height=e.dataset.h+'px');document.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%')},80)}
-function donut(ps){const b=ps.b,r=ps.r,o=Math.max(0,b-r);if(!b&&!r)return nd('No billing in this period');
-const pr=b?Math.min(100,Math.round(r/b*1000)/10):100,po=Math.round((100-pr)*10)/10;
+function donut(ps){const b=ps.b,r=ps.r,n=ps.pv.length,o=Math.max(0,b-r);if(!n&&!r)return nd('No visits or payments in this period');
+const pr=b?Math.min(100,Math.round(r/b*1000)/10):(r>0?100:0),po=(b||r)?Math.round((100-pr)*10)/10:0;
 return`<div class="dn-wrap"><div class="dnut"><svg viewBox="0 0 36 36"><circle class="tk" cx="18" cy="18" r="15.9155"/><circle class="sg1" cx="18" cy="18" r="15.9155" data-d="${pr} 100"/><circle class="sg2" cx="18" cy="18" r="15.9155" style="stroke-dashoffset:-${pr}" data-d="${po} 100"/></svg><div class="ct"><b>${Math.round(pr)}%</b><small>collected</small></div></div>
-<div class="lg3"><div><i style="background:#f59e0b"></i><span>Billed</span><b>${fm(b)}</b></div><div><i style="background:#10b981"></i><span>Received</span><b>${fm(r)}</b><small>${pr}%</small></div><div><i style="background:#f43f5e"></i><span>Udhar</span><b>${fm(o)}</b><small>${po}%</small></div></div></div>`}
-function vbk(){const V=D.visits,t=today(),first=V.map(v=>v.date).sort()[0]||t;let f,e;
-if(HP=='today'){f=ago(6);e=t}else if(HP=='week'){f=hr()[0];e=addD(f,6)}else if(HP=='month'){f=t.slice(0,7)+'-01';e=t}else if(HP=='custom'){f=HF||first;e=HT||t}else{f=first;e=t}
-if(f>e){const x=f;f=e;e=x}
-const span=Math.round((new Date(e+'T00:00:00')-new Date(f+'T00:00:00'))/864e5)+1,mode=HP=='month'?'w':span<=14?'d':span<=100?'w':'m',cnt=(a,b)=>V.filter(v=>v.date>=a&&v.date<=b).length,o=[];
-if(mode=='d'){for(let d=f;d<=e;d=addD(d,1))o.push({l:span<=7?new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short'}):d.slice(8),n:cnt(d,d),t:d==t})}
-else if(mode=='w'){for(let d=f;d<=e;d=addD(d,7)){const b=addD(d,6)>e?e:addD(d,6);o.push({l:fdt(d),n:cnt(d,b),t:t>=d&&t<=b})}}
-else{let y=+f.slice(0,4),m=+f.slice(5,7);const ey=+e.slice(0,4),em=+e.slice(5,7);while(y<ey||(y==ey&&m<=em)){const a=y+'-'+p2(m)+'-01',b=y+'-'+p2(m)+'-31';o.push({l:new Date(a+'T00:00:00').toLocaleString('en',{month:'short'}),n:cnt(a>f?a:f,b<e?b:e),t:t.slice(0,7)==a.slice(0,7)});m++;if(m>12){m=1;y++}}}
-return{b:o.slice(-14),note:HP=='today'?'last 7 days':'by '+({d:'day',w:'week',m:'month'})[mode]}}
-function wkHtml(a,tot){if(!tot)return nd('No visits in this period');const mx=Math.max(1,...a.map(x=>x.n));return`<div class="wk${a.length>8?' dense':''}">${a.map(x=>`<div><b>${x.n}</b><i class="${x.t?'td':''}" data-h="${Math.max(5,x.n/mx*84)}"></i><small>${x.l}</small></div>`).join('')}</div>`}
-function top5(ps){if(!ps.pv.length&&!ps.pp.length)return nd('No billing in this period','💸');const L=D.customers.map(c=>({c,o:sum(ps.pv.filter(v=>v.cid==c.id).map(v=>v.charge))-sum(ps.pp.filter(p=>p.cid==c.id).map(p=>p.amount))})).filter(x=>x.o>0).sort((a,b)=>b.o-a.o).slice(0,5);
+<div class="lg3"><div><i style="background:#6366f1"></i><span>Visits</span><b>${n}</b></div><div><i style="background:#f59e0b"></i><span>Billed</span><b>${fm(b)}</b></div><div><i style="background:#10b981"></i><span>Received</span><b>${fm(r)}</b><small>${pr}%</small></div><div><i style="background:#f43f5e"></i><span>Udhar</span><b>${fm(o)}</b><small>${po}%</small></div></div></div>`}
+function top5(ps){if(!ps.pv.length&&!ps.pp.length)return nd('No billing in this period','💸');const A=D.customers.map(c=>({c,o:sum(ps.pv.filter(v=>v.cid==c.id).map(v=>v.charge))-sum(ps.pp.filter(p=>p.cid==c.id).map(p=>p.amount))})).filter(x=>x.o>0).sort((a,b)=>b.o-a.o),tot=sum(A.map(x=>x.o)),L=A.slice(0,5);
 if(!L.length)return`<div class="nd"><span>🎉</span><b>No pending Udhar</b><small>All clear in this period</small></div>`;
-return L.map((x,i)=>`<div class="t5" onclick="go('customers','${x.c.id}')"><div class="rk">${i+1}</div><div class="mid"><div class="tr"><b>${esc(x.c.name)}</b><b class="red">${fm(x.o)}</b></div><div class="hb r"><u><i data-w="${x.o/L[0].o*100}"></i></u></div></div></div>`).join('')}
-function pcards(){const ps=pstat(),vb=vbk(),vt=sum(vb.b.map(x=>x.n));return`<div class="cd"><h3>Collection Overview<span class="lgd">${hlab()}</span></h3>${donut(ps)}</div>
-<div class="cd"><h3>Visits<span class="lgd">${vt} · ${vb.note}</span></h3>${wkHtml(vb.b,vt)}</div>
-<div class="cd"><h3>Top 5 · Udhar<span class="lgd">${hlab()}</span></h3>${top5(ps)}</div>`}
-function home(){anim();const t=today(),m=t.slice(0,7),V=D.visits,P=D.payments,rev=sum(V.map(v=>v.charge)),cash=sum(P.map(p=>p.amount)),mv=V.filter(v=>v.date.startsWith(m)),mp=P.filter(p=>p.date.startsWith(m));
-const rem=D.reminders.filter(x=>!x.done).sort((a,b)=>a.date<b.date?-1:1).slice(0,5);
+return L.map((x,i)=>`<div class="tp5" onclick="go('customers','${x.c.id}')"><span class="medal m${i<3?i+1:0}">${i+1}</span>${av(x.c.name)}<div class="tpm"><div class="tpr"><b>${esc(x.c.name)}</b><b class="red">${fm(x.o)}</b></div><small>${esc(x.c.village)||'—'} · ${Math.round(x.o/tot*100)}% of Udhar</small><div class="pb"><i data-w="${x.o/L[0].o*100}"></i></div></div></div>`).join('')}
+function pcards(){const ps=pstat();return`<div class="cd"><h3>Collection Overview<span class="lgd">${hlab()}</span></h3>${donut(ps)}</div>
+<div class="cuc" onclick="go('customers')"><span class="cui">👥</span><div><b>${D.customers.length}</b><small>Unique Customers</small></div><span class="cua">›</span></div>
+<div class="cd"><h3>🔥 Top 5 · Udhar<span class="lgd">${hlab()}</span></h3>${top5(ps)}</div>`}
+function rmHtml(){const t=today(),A=D.reminders.filter(x=>!x.done).sort((a,b)=>a.date<b.date?-1:1),L=A.slice(0,5);
+if(!A.length)return`<div class="nd"><span>✅</span><b>All caught up</b><small>No follow-ups pending</small></div>`;
+return L.map(x=>{const dd=Math.round((new Date(x.date+'T00:00:00')-new Date(t+'T00:00:00'))/864e5),k=dd<0?'od':dd==0?'tdy':'up',lb=dd<0?-dd+'d overdue':dd==0?'Today':'in '+dd+'d';
+return`<div class="rmr"><div class="db ${k}"><b>${x.date.slice(8)}</b><small>${new Date(x.date+'T00:00:00').toLocaleString('en',{month:'short'})}</small></div><div class="rmm"><b>${esc(cu(x.cid).name)}</b><small>${esc(x.text)}</small><span class="pill ${k=='od'?'bad':k=='tdy'?'warn':'ok'}">${lb}</span></div><button class="chk" onclick="doneR('${x.id}')">✓</button></div>`}).join('')+(A.length>5?`<div class="empty">+${A.length-5} more</div>`:'')}
+function home(){anim();const n=D.reminders.filter(x=>!x.done).length;
 return`<div class="sb">${ico('search')}<input id="gs" placeholder="Search customers, visits, payments…" value="${esc(S.q)}" oninput="S.q=this.value;sr2()"></div><div id="srr">${srh()}</div>
-<div class="qa"><button onclick="S.pre=null;S.nv=true;go('visits')"><i>➕</i>New Visit</button><button onclick="go('udhar')"><i>💸</i>Udhar</button><button onclick="go('customers')"><i>👥</i>Customers</button><button onclick="go('reports')"><i>📊</i>Reports</button></div>
-<div class="g2">${st('📋','#2563eb','Total Visits',V.length)}${st('👥','#7c3aed','Unique Customers',D.customers.length)}${st('📅','#0891b2',"Today's Visits",V.filter(v=>v.date==t).length)}${st('💵','#059669',"Today's Cash",sum(P.filter(p=>p.date==t).map(p=>p.amount)),1)}${st('💰','#d97706','Total Revenue',rev,1)}${st('✅','#059669','Cash Received',cash,1)}${st('⏳','#e11d48','Outstanding (Udhar)',rev-cash,1)}${st('📈','#2563eb','Month Revenue',sum(mv.map(v=>v.charge)),1)}${st('🏦','#059669','Month Cash',sum(mp.map(p=>p.amount)),1)}${st('🧾','#e11d48','Month Outstanding',sum(mv.map(bal)),1)}</div>
 <div id="pcd">${pcards()}</div>
-<div class="cd"><h3>⏰ Follow-up Reminders</h3>${rem.map(x=>`<div class="li"><span class="ic">⏰</span><div class="mid"><b>${esc(cu(x.cid).name)}</b><small>${fdt(x.date)} · ${esc(x.text)}</small>${x.date<t?'<span class="pill bad">Overdue</span>':''}</div><button class="btn2 sm" onclick="doneR('${x.id}')">Done</button></div>`).join('')||emp('No pending reminders')}</div><div class="spc"></div>`}
+<div class="cd"><h3>⏰ Follow-up Reminders<span class="lgd">${n} pending</span></h3>${rmHtml()}</div><div class="spc"></div>`}
