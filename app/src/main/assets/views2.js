@@ -49,6 +49,6 @@ $('nv').innerHTML=[['home','Home'],['visits','Visits'],['customers','Customers']
 $('fab').style.display=S.nv?'none':'flex';
 if(fo&&$(fo)){const e=$(fo);e.focus();try{e.setSelectionRange(pos,pos)}catch(x){}}
 else if(!keep){a.classList.remove('in');void a.offsetWidth;a.classList.add('in');cnt()}}
-setTimeout(()=>{const s=$('sp');if(s){s.classList.add('out');setTimeout(()=>s.remove(),800)}},3200);
+setTimeout(()=>{const s=$('sp');if(s){s.classList.add('out');setTimeout(()=>s.remove(),1200)}},5200);
 $('sp').onclick=()=>{$('sp').classList.add('out')};
 try{r()}catch(e){$('app').innerHTML='<pre style="white-space:pre-wrap;color:#e11d48">ERROR: '+e+'</pre>'}
